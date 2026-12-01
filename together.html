@@ -1,0 +1,1827 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Together — честно о нас</title>
+  <!-- Подключение Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Подключение эстетичных шрифтов Lora и Manrope -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            milk: '#FAF8F5',
+            beige: {
+              light: '#F4F1EC',
+              DEFAULT: '#EFECE6',
+              dark: '#E4DDD3',
+            },
+            powder: {
+              light: '#F4E6E3',
+              DEFAULT: '#E6C7C2',
+              dark: '#D4A59A',
+            },
+            sage: {
+              light: '#E3EAE5',
+              DEFAULT: '#8FA395',
+              dark: '#6E8575',
+            },
+            graphite: {
+              light: '#6D6963',
+              DEFAULT: '#3A3835',
+            },
+          },
+          fontFamily: {
+            serif: ['Lora', 'Georgia', 'serif'],
+            sans: ['Manrope', 'system-ui', 'sans-serif'],
+          },
+          borderRadius: {
+            card: '22px',
+          },
+          boxShadow: {
+            soft: '0 10px 35px -10px rgba(58, 56, 53, 0.06), 0 4px 14px -4px rgba(58, 56, 53, 0.03)',
+            subtle: '0 4px 20px -2px rgba(58, 56, 53, 0.04)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #3A3835;
+      font-family: 'Manrope', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-serif-title {
+      font-family: 'Lora', Georgia, serif;
+    }
+
+    /* Плавные анимации появления экранов и карточек */
+    .fade-slide-in {
+      animation: fadeSlideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Кастомный скроллбар */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FAF8F5;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D8D1C7;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #8FA395;
+    }
+
+    /* Стили для печати (Экспорт в PDF) */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        color: #1F1E1C !important;
+        font-size: 11pt;
+        line-height: 1.5;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #E4DDD3 !important;
+        background: #FFFFFF !important;
+        break-inside: avoid;
+        margin-bottom: 14px;
+        padding: 14px 18px !important;
+      }
+      .print-page-break {
+        break-before: page;
+      }
+      @page {
+        margin: 1.5cm;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-powder/40 selection:text-graphite">
+
+  <!-- Всплывающее уведомление (Toast) вместо alert() -->
+  <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- Модальное окно подтверждения сброса (вместо confirm()) -->
+  <div id="confirm-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-graphite/30 backdrop-blur-sm p-4">
+    <div class="bg-milk border border-beige-dark rounded-card p-6 sm:p-8 max-w-md w-full shadow-soft fade-slide-in">
+      <h3 id="modal-title" class="text-xl font-semibold text-graphite mb-2">Начать заново?</h3>
+      <p id="modal-desc" class="text-sm text-graphite-light leading-relaxed mb-6">
+        Все ваши текущие ответы будут безвозвратно удалены из памяти этого браузера. Если вы хотите сохранить их, сначала скачайте PDF, TXT или JSON.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-3 justify-end">
+        <button id="modal-cancel-btn" type="button" class="px-5 py-2.5 rounded-full border border-beige-dark text-sm font-medium text-graphite hover:bg-beige transition-colors">
+          Отмена
+        </button>
+        <button id="modal-confirm-btn" type="button" class="px-5 py-2.5 rounded-full bg-powder-dark text-white text-sm font-medium hover:opacity-90 transition-opacity">
+          Очистить и начать заново
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Верхняя навигация -->
+  <header class="no-print w-full border-b border-beige-dark/60 bg-milk/80 backdrop-blur-md sticky top-0 z-40">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
+      <button onclick="navigateTo('home')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <span class="w-8 h-8 rounded-full bg-sage-light border border-sage/30 flex items-center justify-center text-sage-dark transition-transform group-hover:scale-105">
+          <!-- Минималистичная SVG-иконка двух пересекающихся кругов -->
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="9.5" cy="12" r="5.5" />
+            <circle cx="14.5" cy="12" r="5.5" />
+          </svg>
+        </span>
+        <div>
+          <span class="font-serif-title text-lg font-medium tracking-tight text-graphite block leading-none">Together</span>
+          <span class="text-[11px] text-graphite-light tracking-wide">честно о нас</span>
+        </div>
+      </button>
+
+      <nav class="flex items-center gap-1.5 sm:gap-2">
+        <button id="nav-quiz-btn" onclick="handleResumeOrStart()" class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium text-graphite hover:bg-beige transition-colors">
+          Опросник
+        </button>
+        <button id="nav-compare-btn" onclick="navigateTo('compare')" class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium text-graphite hover:bg-beige transition-colors">
+          Сравнение двоих
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Основной контейнер приложения -->
+  <main class="flex-grow w-full max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+
+    <!-- ==================== ЭКРАН 1: СТАРТОВЫЙ ==================== -->
+    <section id="view-home" class="fade-slide-in space-y-8">
+      <div class="bg-white/70 border border-beige-dark/70 rounded-card p-6 sm:p-10 shadow-soft text-center space-y-6">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sage-light/80 text-sage-dark text-xs font-medium">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          100% конфиденциально · Без серверов и регистрации
+        </div>
+
+        <div class="space-y-3 max-w-2xl mx-auto">
+          <h1 class="text-3xl sm:text-4xl md:text-[42px] font-medium text-graphite leading-tight">
+            Together — честно о нас
+          </h1>
+          <p class="text-base sm:text-lg text-graphite-light leading-relaxed">
+            Спокойное и безопасное пространство для личной рефлексии. Помогает каждому партнёру отдельно разобраться в своих чувствах, увидеть точки опоры и понять, как двигаться дальше — без поиска виноватых и давления.
+          </p>
+        </div>
+
+        <!-- Выбор обозначения участника -->
+        <div class="pt-2 max-w-lg mx-auto">
+          <p class="text-xs uppercase tracking-wider text-graphite-light font-semibold mb-3">
+            1. Выберите ваше обозначение (необязательно)
+          </p>
+          <div class="grid grid-cols-3 gap-2.5" id="role-selector">
+            <button type="button" data-role="Участник А" onclick="selectRole('Участник А')" class="role-btn py-3 px-3 rounded-2xl border border-beige-dark bg-milk text-sm font-medium text-graphite transition-all hover:border-sage">
+              Участник А
+            </button>
+            <button type="button" data-role="Участник Б" onclick="selectRole('Участник Б')" class="role-btn py-3 px-3 rounded-2xl border border-beige-dark bg-milk text-sm font-medium text-graphite transition-all hover:border-sage">
+              Участник Б
+            </button>
+            <button type="button" data-role="Без обозначения" onclick="selectRole('Без обозначения')" class="role-btn py-3 px-3 rounded-2xl border border-sage bg-sage-light/70 text-sm font-medium text-graphite transition-all">
+              Без имени
+            </button>
+          </div>
+        </div>
+
+        <!-- Кнопки действий -->
+        <div class="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3.5">
+          <button id="start-quiz-btn" type="button" onclick="startOrContinueQuiz()" class="w-full sm:w-auto px-8 py-4 rounded-full bg-sage-dark text-white font-medium text-base shadow-subtle hover:bg-sage transition-all flex items-center justify-center gap-2">
+            <span id="start-quiz-btn-text">Начать опрос (20 вопросов)</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 12h14M12 5l7 7-7 7" />
+            </svg>
+          </button>
+
+          <button type="button" onclick="navigateTo('compare')" class="w-full sm:w-auto px-7 py-4 rounded-full bg-beige border border-beige-dark text-graphite font-medium text-base hover:bg-beige-dark/60 transition-all flex items-center justify-center gap-2">
+            <svg class="w-4 h-4 text-sage-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+            <span>Сравнить результаты двоих</span>
+          </button>
+        </div>
+
+        <!-- Уведомление о сохранённом черновике -->
+        <div id="draft-banner" class="hidden pt-2">
+          <div class="inline-flex flex-wrap items-center justify-center gap-3 px-4 py-2.5 rounded-2xl bg-powder-light/60 border border-powder text-xs sm:text-sm text-graphite">
+            <span>У вас есть незавершённый черновик (<span id="draft-progress-count">0</span> из 20 ответов).</span>
+            <button type="button" onclick="confirmReset()" class="underline font-medium text-graphite hover:text-powder-dark">
+              Очистить черновик
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Карточки принципов -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-beige/70 border border-beige-dark/60 rounded-card p-6 space-y-2">
+          <div class="w-9 h-9 rounded-full bg-milk flex items-center justify-center text-sage-dark mb-1">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-medium text-graphite">Полная приватность</h3>
+          <p class="text-sm text-graphite-light leading-relaxed">
+            Ответы остаются только в вашем браузере. Никаких серверов, аккаунтов, имён и автоматической отправки партнёру.
+          </p>
+        </div>
+
+        <div class="bg-beige/70 border border-beige-dark/60 rounded-card p-6 space-y-2">
+          <div class="w-9 h-9 rounded-full bg-milk flex items-center justify-center text-powder-dark mb-1">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-medium text-graphite">Без оценок и давления</h3>
+          <p class="text-sm text-graphite-light leading-relaxed">
+            Вопросы составлены нейтрально: они не подталкивают ни к расставанию, ни к сохранению отношений вопреки себе.
+          </p>
+        </div>
+
+        <div class="bg-beige/70 border border-beige-dark/60 rounded-card p-6 space-y-2">
+          <div class="w-9 h-9 rounded-full bg-milk flex items-center justify-center text-sage-dark mb-1">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="16" y1="13" x2="8" y2="13" />
+              <line x1="16" y1="17" x2="8" y2="17" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-medium text-graphite">Готово для разбора</h3>
+          <p class="text-sm text-graphite-light leading-relaxed">
+            После завершения вы получите персональный разбор, PDF-отчёт, файл для ChatGPT и возможность добровольно сравнить ответы.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ЭКРАН 2: ОПРОСНИК ==================== -->
+    <section id="view-quiz" class="hidden fade-slide-in space-y-6">
+      <!-- Верхняя панель прогресса -->
+      <div class="bg-white/80 border border-beige-dark/70 rounded-card p-4 sm:p-6 shadow-subtle space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+          <div class="flex items-center gap-2">
+            <span id="quiz-role-badge" class="px-3 py-1 rounded-full bg-beige text-graphite font-medium">Без обозначения</span>
+            <span id="quiz-part-badge" class="text-graphite-light">Часть 1 · Шкала ощущений</span>
+          </div>
+          <span class="font-medium text-graphite">
+            Вопрос <span id="quiz-current-num">1</span> из 20
+          </span>
+        </div>
+
+        <!-- Прогресс-бар -->
+        <div class="w-full h-2 bg-beige rounded-full overflow-hidden">
+          <div id="quiz-progress-bar" class="h-full bg-sage-dark transition-all duration-500 rounded-full" style="width: 5%"></div>
+        </div>
+      </div>
+
+      <!-- Карточка текущего вопроса -->
+      <div id="question-card" class="bg-white border border-beige-dark/80 rounded-card p-6 sm:p-10 shadow-soft space-y-6">
+        <div class="space-y-2">
+          <span id="question-topic" class="inline-block text-xs uppercase tracking-wider text-sage-dark font-semibold">
+            Тема вопроса
+          </span>
+          <h2 id="question-title" class="text-2xl sm:text-3xl font-medium text-graphite leading-snug">
+            Текст вопроса
+          </h2>
+          <p id="question-subtitle" class="text-sm text-graphite-light leading-relaxed">
+            Подсказка для спокойного размышления
+          </p>
+        </div>
+
+        <!-- Контейнер вариантов ответа (для закрытых вопросов) -->
+        <div id="closed-options-container" class="space-y-3"></div>
+
+        <!-- Контейнер текстового поля (для открытых вопросов) -->
+        <div id="open-answer-container" class="hidden space-y-3">
+          <textarea
+            id="open-answer-input"
+            rows="5"
+            placeholder="Напишите здесь всё, что считаете важным. Пишите для себя — максимально честно и без цензуры..."
+            class="w-full rounded-2xl border border-beige-dark bg-milk/60 p-4 text-base text-graphite placeholder:text-graphite-light/60 focus:outline-none focus:border-sage-dark focus:bg-white transition-all resize-y"
+          ></textarea>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-graphite-light">
+            <span>Подсказка: можно писать тезисно или развёрнуто. Автосохранение включено.</span>
+            <span id="char-counter">0 символов</span>
+          </div>
+        </div>
+
+        <!-- Кнопки навигации по вопросам -->
+        <div class="pt-4 border-t border-beige flex flex-col-reverse sm:flex-row items-center justify-between gap-3">
+          <div class="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-start">
+            <button type="button" id="prev-question-btn" onclick="prevQuestion()" class="px-5 py-3 rounded-full border border-beige-dark text-sm font-medium text-graphite hover:bg-beige transition-colors flex items-center gap-1.5">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M19 12H5M12 19l-7-7 7-7" />
+              </svg>
+              <span>Назад</span>
+            </button>
+
+            <button type="button" onclick="confirmReset()" class="px-4 py-3 rounded-full text-xs font-medium text-graphite-light hover:text-powder-dark transition-colors">
+              Сбросить
+            </button>
+          </div>
+
+          <button type="button" id="next-question-btn" onclick="nextQuestion()" class="w-full sm:w-auto px-7 py-3.5 rounded-full bg-sage-dark text-white text-sm font-medium hover:bg-sage transition-all flex items-center justify-center gap-2 shadow-subtle">
+            <span id="next-question-btn-text">Следующий вопрос</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 12h14M12 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ЭКРАН 3: ПЕРСОНАЛЬНЫЙ АНАЛИЗ И ЭКСПОРТ ==================== -->
+    <section id="view-results" class="hidden fade-slide-in space-y-8">
+      <!-- Шапка результатов (видна и на экране, и при печати) -->
+      <div class="bg-white border border-beige-dark/80 rounded-card p-6 sm:p-10 shadow-soft space-y-5 print-card">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-beige pb-4">
+          <div>
+            <span class="text-xs uppercase tracking-wider text-sage-dark font-semibold">Персональная карта рефлексии</span>
+            <h1 class="text-2xl sm:text-3xl font-medium text-graphite mt-1">
+              Together — честно о нас
+            </h1>
+          </div>
+          <div class="text-left sm:text-right text-xs text-graphite-light space-y-0.5">
+            <div class="font-semibold text-graphite text-sm" id="res-role-display">Участник: Без обозначения</div>
+            <div id="res-date-display">Дата заполнения: —</div>
+          </div>
+        </div>
+
+        <!-- Важный бережный дисклеймер -->
+        <div class="p-4 rounded-2xl bg-beige/70 border border-beige-dark/60 text-xs sm:text-sm text-graphite-light leading-relaxed">
+          <strong class="text-graphite font-semibold">Важное примечание:</strong> Этот разбор сформирован автоматически на основе ваших собственных ответов и является инструментом бережной саморефлексии, а не психологической диагностикой или врачебным заключением. Здесь нет правильных или неправильных ответов — только ваша текущая точка восприятия отношений.
+        </div>
+
+        <!-- Сводные индикаторы -->
+        <div id="res-metrics-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1"></div>
+
+        <!-- Панель экспорта (скрывается при печати) -->
+        <div class="no-print pt-3 flex flex-wrap items-center gap-2.5">
+          <button type="button" onclick="exportToPDF()" class="px-5 py-3 rounded-full bg-sage-dark text-white text-xs sm:text-sm font-medium hover:bg-sage transition-all flex items-center gap-2 shadow-subtle">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 6 2 18 2 18 9" />
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+              <rect x="6" y="14" width="12" height="8" />
+            </svg>
+            <span>Сохранить в PDF</span>
+          </button>
+
+          <button type="button" onclick="exportToTXT()" class="px-5 py-3 rounded-full bg-powder-light border border-powder text-graphite text-xs sm:text-sm font-medium hover:bg-powder/60 transition-all flex items-center gap-2">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>Скачать TXT для ChatGPT</span>
+          </button>
+
+          <button type="button" onclick="exportToJSON()" class="px-5 py-3 rounded-full bg-beige border border-beige-dark text-graphite text-xs sm:text-sm font-medium hover:bg-beige-dark/60 transition-all flex items-center gap-2">
+            <svg class="w-4 h-4 text-sage-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+              <polyline points="17 21 17 13 7 13 7 21" />
+              <polyline points="7 3 7 8 15 8" />
+            </svg>
+            <span>Файл для сравнения (.json)</span>
+          </button>
+
+          <button type="button" onclick="navigateTo('quiz')" class="px-4 py-3 rounded-full border border-beige-dark text-graphite-light text-xs sm:text-sm font-medium hover:text-graphite hover:bg-beige/50 transition-all">
+            Изменить ответы
+          </button>
+
+          <button type="button" onclick="confirmReset()" class="px-4 py-3 rounded-full text-xs sm:text-sm font-medium text-powder-dark hover:underline">
+            Пройти заново
+          </button>
+        </div>
+      </div>
+
+      <!-- Блоки персонального анализа -->
+      <div class="space-y-4">
+        <h2 class="text-2xl font-medium text-graphite px-1">Глубокий персональный разбор</h2>
+        <div id="analysis-blocks-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- Блок инструкции для ChatGPT / ИИ (всегда включён в PDF и на страницу) -->
+      <div class="bg-sage-light/50 border border-sage/40 rounded-card p-6 sm:p-8 space-y-4 print-card print-page-break">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs uppercase tracking-wider text-sage-dark font-semibold">Для глубокого разбора с ИИ</span>
+            <h3 class="text-xl font-medium text-graphite">Инструкция (промпт) для ChatGPT / Claude / Gemini</h3>
+          </div>
+          <button type="button" onclick="copyAIPrompt()" class="no-print px-4 py-2 rounded-full bg-white border border-sage/40 text-xs font-medium text-graphite hover:bg-sage-light transition-colors">
+            Скопировать промпт
+          </button>
+        </div>
+        <p class="text-xs sm:text-sm text-graphite-light">
+          Если вы загрузите скачанный TXT или PDF файл в чат с нейросетью, используйте эту инструкцию, чтобы получить бережный и нейтральный взгляд со стороны:
+        </p>
+        <div id="ai-prompt-box" class="p-4 rounded-2xl bg-white/90 border border-beige-dark text-xs sm:text-sm text-graphite leading-relaxed font-mono whitespace-pre-wrap"></div>
+      </div>
+
+      <!-- Полный перечень всех 20 вопросов и ответов участника -->
+      <div class="space-y-4 print-page-break">
+        <h2 class="text-2xl font-medium text-graphite px-1">Ваши ответы на все 20 вопросов</h2>
+        <div id="all-answers-review-container" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== ЭКРАН 4: ДОБРОВОЛЬНОЕ СРАВНЕНИЕ ДВУХ УЧАСТНИКОВ ==================== -->
+    <section id="view-compare" class="hidden fade-slide-in space-y-8">
+      <div class="bg-white border border-beige-dark/80 rounded-card p-6 sm:p-10 shadow-soft space-y-6 print-card">
+        <div class="space-y-2">
+          <span class="inline-block px-3 py-1 rounded-full bg-powder-light text-graphite text-xs font-medium">
+            Добровольный режим · Только по обоюдному согласию
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-medium text-graphite">
+            Сравнение результатов двух участников
+          </h1>
+          <p class="text-sm sm:text-base text-graphite-light leading-relaxed">
+            Загрузите два файла результатов (<code class="px-1.5 py-0.5 rounded bg-beige text-xs">.json</code>), которые каждый из вас предварительно скачал на своём устройстве. Обработка происходит исключительно в этом браузере — данные никуда не передаются.
+          </p>
+        </div>
+
+        <!-- Зона загрузки двух файлов -->
+        <div class="no-print grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Файл А -->
+          <div class="border-2 border-dashed border-beige-dark rounded-2xl p-5 bg-milk/60 hover:border-sage transition-colors space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-semibold text-graphite">Файл первого партнёра</span>
+              <span id="file-a-status" class="text-xs px-2.5 py-0.5 rounded-full bg-beige text-graphite-light">Не загружен</span>
+            </div>
+            <p id="file-a-info" class="text-xs text-graphite-light">
+              Выберите файл формата <code>together_...json</code>
+            </p>
+            <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white border border-beige-dark text-xs font-medium text-graphite cursor-pointer hover:bg-beige transition-colors">
+              <svg class="w-4 h-4 text-sage-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+              <span>Выбрать файл (.json)</span>
+              <input type="file" accept=".json,application/json" class="hidden" onchange="handleCompareFileUpload(event, 'A')" />
+            </label>
+          </div>
+
+          <!-- Файл Б -->
+          <div class="border-2 border-dashed border-beige-dark rounded-2xl p-5 bg-milk/60 hover:border-sage transition-colors space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-semibold text-graphite">Файл второго партнёра</span>
+              <span id="file-b-status" class="text-xs px-2.5 py-0.5 rounded-full bg-beige text-graphite-light">Не загружен</span>
+            </div>
+            <p id="file-b-info" class="text-xs text-graphite-light">
+              Выберите файл формата <code>together_...json</code>
+            </p>
+            <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white border border-beige-dark text-xs font-medium text-graphite cursor-pointer hover:bg-beige transition-colors">
+              <svg class="w-4 h-4 text-sage-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+              <span>Выбрать файл (.json)</span>
+              <input type="file" accept=".json,application/json" class="hidden" onchange="handleCompareFileUpload(event, 'B')" />
+            </label>
+          </div>
+        </div>
+
+        <div class="no-print flex flex-wrap items-center gap-3">
+          <button id="run-compare-btn" type="button" onclick="generateComparison()" disabled class="px-6 py-3.5 rounded-full bg-sage-dark text-white text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed hover:bg-sage transition-all">
+            Сформировать бережное сравнение
+          </button>
+          <button id="load-demo-compare-btn" type="button" onclick="loadDemoComparison()" class="px-5 py-3.5 rounded-full border border-beige-dark text-xs sm:text-sm font-medium text-graphite-light hover:text-graphite hover:bg-beige/60 transition-colors">
+            Посмотреть пример сравнения
+          </button>
+        </div>
+      </div>
+
+      <!-- Результат сравнения двух партнёров -->
+      <div id="comparison-results-wrapper" class="hidden space-y-6">
+        <div class="no-print flex flex-wrap items-center justify-between gap-3 bg-beige/70 border border-beige-dark rounded-card p-4 sm:px-6">
+          <span class="text-sm font-medium text-graphite">Совместный разбор готов</span>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="exportToPDF()" class="px-4 py-2 rounded-full bg-sage-dark text-white text-xs font-medium hover:bg-sage transition-colors">
+              Сохранить сравнение в PDF
+            </button>
+            <button type="button" onclick="exportComparisonTXT()" class="px-4 py-2 rounded-full bg-white border border-beige-dark text-xs font-medium text-graphite hover:bg-beige transition-colors">
+              Скачать TXT для ChatGPT
+            </button>
+          </div>
+        </div>
+
+        <!-- Визуальная шкала сопоставления по 12 темам -->
+        <div class="bg-white border border-beige-dark/80 rounded-card p-6 sm:p-8 shadow-soft space-y-5 print-card">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-medium text-graphite">Карта совпадений и различий по 12 темам</h2>
+            <p class="text-xs sm:text-sm text-graphite-light mt-1">
+              Сравнение субъективных оценок (от 1 до 5) помогает увидеть, где ваши ощущения совпадают, а где вы смотрите на ситуацию по-разному.
+            </p>
+          </div>
+          <div id="comparison-bars-container" class="space-y-4"></div>
+        </div>
+
+        <!-- 6 аналитических блоков сравнения -->
+        <div id="comparison-cards-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+        <!-- Сопоставление открытых ответов -->
+        <div class="space-y-4 print-page-break">
+          <h2 class="text-xl sm:text-2xl font-medium text-graphite px-1">Взгляд обоих партнёров на открытые вопросы</h2>
+          <div id="comparison-open-answers-container" class="space-y-4"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Футер -->
+  <footer class="no-print w-full border-t border-beige-dark/60 py-6 mt-12">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-graphite-light">
+      <p>Together — честно о нас · Пространство бережного диалога и самопонимания.</p>
+      <p>Данные хранятся исключительно локально на вашем устройстве.</p>
+    </div>
+  </footer>
+
+  <script>
+    /* ============================================================================
+       1. БАЗА ВОПРОСОВ (12 ЗАКРЫТЫХ + 8 ОТКРЫТЫХ)
+       Нейтральные, бережные формулировки без наводящих оценок.
+    ============================================================================ */
+    const QUESTIONS = [
+      // --- ЧАСТЬ 1: 12 ЗАКРЫТЫХ ВОПРОСОВ ---
+      {
+        id: 1,
+        type: 'closed',
+        topic: 'Настоящие чувства к партнёру',
+        shortTopic: 'Чувства и теплота',
+        question: 'Как бы вы описали свои чувства к партнёру прямо сейчас?',
+        subtitle: 'Прислушайтесь к тому, что вы ощущаете в повседневные моменты, без попыток «правильно» ответить.',
+        options: [
+          { score: 5, label: 'Чувствую глубокую теплоту, близость и живой интерес к партнёру' },
+          { score: 4, label: 'В целом чувства тёплые, хотя иногда накапливается усталость или дистанция' },
+          { score: 3, label: 'Чувства стали более ровными и привычными, ярких эмоций меньше' },
+          { score: 2, label: 'Мне сложно понять, что я чувствую — есть растерянность или отстранённость' },
+          { score: 1, label: 'Я ощущаю эмоциональное охлаждение и внутреннюю дистанцию' }
+        ]
+      },
+      {
+        id: 2,
+        type: 'closed',
+        topic: 'Удовлетворённость отношениями',
+        shortTopic: 'Удовлетворённость',
+        question: 'Насколько вам сейчас комфортно и спокойно в этих отношениях в целом?',
+        subtitle: 'Оцените общее ощущение от вашей совместной жизни в последние недели.',
+        options: [
+          { score: 5, label: 'Мне очень комфортно, отношения дают мне опору и радость' },
+          { score: 4, label: 'В основном всё хорошо, но есть отдельные моменты, которые хочется улучшить' },
+          { score: 3, label: 'Ощущения смешанные: примерно поровну приятных и сложных моментов' },
+          { score: 2, label: 'Чаще я чувствую неудовлетворённость, чем спокойствие' },
+          { score: 1, label: 'Сейчас мне тяжело в этих отношениях, много внутреннего дискомфорта' }
+        ]
+      },
+      {
+        id: 3,
+        type: 'closed',
+        topic: 'Ощущение любви, внимания и поддержки',
+        shortTopic: 'Любовь и поддержка',
+        question: 'Чувствуете ли вы, что вас любят, замечают и поддерживают?',
+        subtitle: 'Речь о том, насколько понятным для вас способом партнёр проявляет заботу.',
+        options: [
+          { score: 5, label: 'Да, я регулярно чувствую заботу, внимание и эмоциональную поддержку' },
+          { score: 4, label: 'Скорее да, хотя в загруженные периоды внимания бывает меньше' },
+          { score: 3, label: 'Иногда чувствую поддержку, а иногда ощущаю себя одиноко рядом с партнёром' },
+          { score: 2, label: 'Мне заметно не хватает тепла, включённости и простых знаков внимания' },
+          { score: 1, label: 'Я почти не чувствую эмоциональной поддержки и близости' }
+        ]
+      },
+      {
+        id: 4,
+        type: 'closed',
+        topic: 'Частота и характер конфликтов',
+        shortTopic: 'Конфликты и напряжение',
+        question: 'Как часто между вами возникают ссоры, обиды или скрытое напряжение?',
+        subtitle: 'Учитывайте не только громкие споры, но и затяжное молчание или раздражение.',
+        options: [
+          { score: 5, label: 'Редко, а если разногласия возникают, мы проживаем их спокойно и уважительно' },
+          { score: 4, label: 'Иногда спорим по бытовым или личным вопросам, но быстро находим баланс' },
+          { score: 3, label: 'Напряжение возникает периодически и иногда затягивается на несколько дней' },
+          { score: 2, label: 'Конфликты или взаимное раздражение происходят довольно часто и выматывают' },
+          { score: 1, label: 'Мы находимся в состоянии почти постоянного напряжения или избегания друг друга' }
+        ]
+      },
+      {
+        id: 5,
+        type: 'closed',
+        topic: 'Умение слышать и понимать друг друга',
+        shortTopic: 'Взаимопонимание',
+        question: 'Насколько хорошо у вас получается говорить о сложном и действительно слышать друг друга?',
+        subtitle: 'Подумайте, чувствуете ли вы безопасность, когда делитесь уязвимыми мыслями.',
+        options: [
+          { score: 5, label: 'Мы умеем спокойно обсуждать любые темы и стараемся понять позицию друг друга' },
+          { score: 4, label: 'Обычно удаётся договориться, хотя в эмоциях мы не сразу слышим друг друга' },
+          { score: 3, label: 'Разговоры на сложные темы часто заходят в тупик или оставляют недосказанность' },
+          { score: 2, label: 'Мне кажется, что мои слова часто воспринимаются как критика или остаются неуслышанными' },
+          { score: 1, label: 'Мы почти перестали открыто говорить о том, что нас по-настоящему волнует' }
+        ]
+      },
+      {
+        id: 6,
+        type: 'closed',
+        topic: 'Повторяющиеся проблемы',
+        shortTopic: 'Повторяющиеся сценарии',
+        question: 'Есть ли в ваших отношениях темы или ссоры, которые повторяются снова и снова?',
+        subtitle: 'Иногда мы ходим по одному кругу, не находя нового способа решения.',
+        options: [
+          { score: 5, label: 'Нет, мы обычно находим решения, и старые вопросы не возвращаются' },
+          { score: 4, label: 'Есть одна-две чувствительные темы, но мы постепенно учимся с ними справляться' },
+          { score: 3, label: 'Некоторые темы периодически всплывают, но мы не знаем, как закрыть их окончательно' },
+          { score: 2, label: 'Одни и те же обиды и претензии повторяются регулярно без заметных изменений' },
+          { score: 1, label: 'Мы застряли в одних и тех же болезненных сценариях, которые истощают обоих' }
+        ]
+      },
+      {
+        id: 7,
+        type: 'closed',
+        topic: 'Готовность признавать ошибки и меняться',
+        shortTopic: 'Готовность к изменениям',
+        question: 'Насколько вы сами готовы признавать свои ошибки и пробовать вести себя иначе?',
+        subtitle: 'Честный взгляд на собственную гибкость без самообвинения.',
+        options: [
+          { score: 5, label: 'Я готов(а) замечать свой вклад в сложности и осознанно менять привычные реакции' },
+          { score: 4, label: 'Готов(а) меняться, если вижу, что это важно для нас обоих' },
+          { score: 3, label: 'Готов(а) к диалогу, но мне непросто признавать неправоту в острые моменты' },
+          { score: 2, label: 'Сейчас у меня мало ресурса на внутренние изменения, хочется, чтобы сначала стало легче' },
+          { score: 1, label: 'Мне кажется, что проблема не во мне, и менять своё поведение я не готов(а)' }
+        ]
+      },
+      {
+        id: 8,
+        type: 'closed',
+        topic: 'Взаимные усилия',
+        shortTopic: 'Баланс усилий',
+        question: 'Как вы ощущаете баланс усилий и вклада в ваши отношения со стороны обоих?',
+        subtitle: 'Вклад может проявляться в заботе, инициативе, разговорах, быту и внимании.',
+        options: [
+          { score: 5, label: 'Я чувствую, что мы оба вкладываемся в отношения и бережём их' },
+          { score: 4, label: 'В целом вклад взаимный, хотя в разные периоды кто-то берёт на себя больше' },
+          { score: 3, label: 'Сложно оценить: иногда кажется, что мы стараемся, а иногда — что плывём по течению' },
+          { score: 2, label: 'У меня есть ощущение, что я стараюсь и инициирую диалог заметно больше, чем партнёр' },
+          { score: 1, label: 'Создаётся впечатление, что никто из нас уже не прикладывает усилий для сближения' }
+        ]
+      },
+      {
+        id: 9,
+        type: 'closed',
+        topic: 'Привязанность и страх потери',
+        shortTopic: 'Характер привязанности',
+        question: 'Что больше всего удерживает вас в этих отношениях сейчас?',
+        subtitle: 'Попробуйте отличить живой интерес и любовь от привычки или тревоги.',
+        options: [
+          { score: 5, label: 'Искренняя любовь, ценность нашей связи и радость от того, что мы вместе' },
+          { score: 4, label: 'Глубокая привязанность, общие ценности и желание строить жизнь рядом' },
+          { score: 3, label: 'Смесь тёплых чувств, привычки и нежелания разрушать то, что уже создано' },
+          { score: 2, label: 'Скорее страх перемен, одиночества или чувство долга, чем радость от близости' },
+          { score: 1, label: 'Я пока не могу ответить себе, что именно удерживает меня рядом' }
+        ]
+      },
+      {
+        id: 10,
+        type: 'closed',
+        topic: 'Желание продолжать отношения',
+        shortTopic: 'Желание быть вместе',
+        question: 'Насколько сильно ваше внутреннее желание продолжать эти отношения и работать над ними?',
+        subtitle: 'Ответьте так, как чувствуете именно сегодня.',
+        options: [
+          { score: 5, label: 'Я точно хочу быть в этих отношениях и готов(а) вкладываться в их развитие' },
+          { score: 4, label: 'Я хочу сохранить отношения, если мы сможем открыто обсудить накопившиеся вопросы' },
+          { score: 3, label: 'Я в раздумьях: хочу понять, возможны ли между нами реальные перемены' },
+          { score: 2, label: 'Я сомневаюсь, остались ли у меня силы продолжать в текущем формате' },
+          { score: 1, label: 'Я склоняюсь к тому, что наши пути постепенно расходятся' }
+        ]
+      },
+      {
+        id: 11,
+        type: 'closed',
+        topic: 'Представление совместного будущего',
+        shortTopic: 'Образ будущего',
+        question: 'Как вы видите ваше совместное будущее, когда думаете о нём спокойно?',
+        subtitle: 'Образ будущего часто отражает глубинное доверие и совпадение векторов.',
+        options: [
+          { score: 5, label: 'Вижу нас вместе, у нас много общих планов, ориентиров и тепла' },
+          { score: 4, label: 'Вижу совместное будущее, хотя некоторые важные детали нам ещё предстоит согласовать' },
+          { score: 3, label: 'Будущее кажется туманным — сейчас трудно заглядывать далеко вперёд' },
+          { score: 2, label: 'Наши взгляды на жизнь и цели всё сильнее расходятся' },
+          { score: 1, label: 'Мне сложно представить нас парой в долгосрочной перспективе' }
+        ]
+      },
+      {
+        id: 12,
+        type: 'closed',
+        topic: 'Ожидания от ближайших месяцев',
+        shortTopic: 'Ближайшие месяцы',
+        question: 'Чего вы больше всего ждёте от ваших отношений в ближайшие 2–3 месяца?',
+        subtitle: 'Выберите вариант, который ближе всего к вашему внутреннему запросу.',
+        options: [
+          { score: 5, label: 'Углубления близости, новых совместных впечатлений и спокойного развития' },
+          { score: 4, label: 'Честного разговора, который поможет убрать напряжение и стать ближе' },
+          { score: 3, label: 'Небольшой передышки и стабилизации, чтобы просто стало спокойнее' },
+          { score: 2, label: 'Ясности: получится ли у нас услышать друг друга и что-то поменять' },
+          { score: 1, label: 'Определённости, даже если она приведёт к непростым решениям' }
+        ]
+      },
+
+      // --- ЧАСТЬ 2: 8 ОТКРЫТЫХ ВОПРОСОВ ---
+      {
+        id: 13,
+        type: 'open',
+        topic: 'Ценность и опора в отношениях',
+        shortTopic: 'Что нравится больше всего',
+        question: 'Что тебе больше всего нравится в ваших отношениях?',
+        subtitle: 'Вспомните качества партнёра, ваши традиции, моменты тепла или то, за что вы искренне благодарны.'
+      },
+      {
+        id: 14,
+        type: 'open',
+        topic: 'Неудовлетворённые потребности',
+        shortTopic: 'Чего не хватает',
+        question: 'Чего тебе сейчас не хватает?',
+        subtitle: 'Это может быть внимание, нежность, спокойные разговоры, личное пространство, совместный досуг или поддержка.'
+      },
+      {
+        id: 15,
+        type: 'open',
+        topic: 'Источники эмоционального напряжения',
+        shortTopic: 'Источник напряжения',
+        question: 'Что причиняет тебе наибольшее эмоциональное напряжение?',
+        subtitle: 'Опишите конкретные ситуации, слова, реакции или недосказанность, после которых становится тяжело.'
+      },
+      {
+        id: 16,
+        type: 'open',
+        topic: 'Повторяющиеся сложности',
+        shortTopic: 'Повторяющиеся проблемы',
+        question: 'Какие повторяющиеся проблемы хотелось бы решить?',
+        subtitle: 'Назовите 1–3 темы, которые возвращаются снова и снова и мешают вам чувствовать лёгкость.'
+      },
+      {
+        id: 17,
+        type: 'open',
+        topic: 'Личная ответственность и шаги',
+        shortTopic: 'Что готов(а) изменить в себе',
+        question: 'Что ты готов(а) изменить в себе?',
+        subtitle: 'Подумайте о своих привычках в общении, способах реагировать на стресс или выражать просьбы.'
+      },
+      {
+        id: 18,
+        type: 'open',
+        topic: 'Ожидания от партнёра',
+        shortTopic: 'Ожидания от партнёра',
+        question: 'Чего ты ожидаешь от партнёра?',
+        subtitle: 'Попробуйте сформулировать это не как упрёк, а как понятную просьбу или пожелание.'
+      },
+      {
+        id: 19,
+        type: 'open',
+        topic: 'Горизонт планирования (6 месяцев)',
+        shortTopic: 'Отношения через полгода',
+        question: 'Какими ты видишь ваши отношения через полгода?',
+        subtitle: 'Опишите желаемый или наиболее вероятный для вас сценарий через 6 месяцев.'
+      },
+      {
+        id: 20,
+        type: 'open',
+        topic: 'Настоящее vs прошлое',
+        shortTopic: 'Настоящее или ностальгия',
+        question: 'Ты хочешь сохранить именно эти отношения или тебе больше не хватает того, какими они были раньше? Почему?',
+        subtitle: 'Очень честный вопрос: вы любите человека таким, какой он сейчас, или скучаете по началу отношений?'
+      }
+    ];
+
+    /* ============================================================================
+       2. СОСТОЯНИЕ ПРИЛОЖЕНИЯ И LOCALSTORAGE
+    ============================================================================ */
+    const STORAGE_KEY = 'together_relationship_reflection_v1';
+
+    let appState = {
+      role: 'Без обозначения',
+      currentQuestionIndex: 0,
+      answers: {}, // { [questionId]: score (1..5) или string }
+      completedAt: null
+    };
+
+    // Данные для режима сравнения
+    let compareData = {
+      A: null,
+      B: null
+    };
+
+    // Инициализация при загрузке страницы
+    document.addEventListener('DOMContentLoaded', () => {
+      loadStateFromStorage();
+      updateHomeUI();
+      setupOpenAnswerListener();
+    });
+
+    function loadStateFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            appState = {
+              role: parsed.role || 'Без обозначения',
+              currentQuestionIndex: Number.isInteger(parsed.currentQuestionIndex) ? parsed.currentQuestionIndex : 0,
+              answers: parsed.answers || {},
+              completedAt: parsed.completedAt || null
+            };
+          }
+        }
+      } catch (e) {
+        console.warn('Не удалось прочитать localStorage:', e);
+      }
+    }
+
+    function saveStateToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn('Не удалось сохранить в localStorage:', e);
+      }
+    }
+
+    /* ============================================================================
+       3. НАВИГАЦИЯ И UI СТАРТОВОГО ЭКРАНА
+    ============================================================================ */
+    function navigateTo(viewName) {
+      const views = ['home', 'quiz', 'results', 'compare'];
+      views.forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) {
+          if (v === viewName) {
+            el.classList.remove('hidden');
+            // Перезапуск анимации
+            el.classList.remove('fade-slide-in');
+            void el.offsetWidth;
+            el.classList.add('fade-slide-in');
+          } else {
+            el.classList.add('hidden');
+          }
+        }
+      });
+
+      // Подсветка активной вкладки в шапке
+      const navQuiz = document.getElementById('nav-quiz-btn');
+      const navCompare = document.getElementById('nav-compare-btn');
+      navQuiz.classList.remove('bg-beige', 'font-semibold');
+      navCompare.classList.remove('bg-beige', 'font-semibold');
+
+      if (viewName === 'quiz' || viewName === 'results') {
+        navQuiz.classList.add('bg-beige', 'font-semibold');
+      } else if (viewName === 'compare') {
+        navCompare.classList.add('bg-beige', 'font-semibold');
+      }
+
+      if (viewName === 'home') {
+        updateHomeUI();
+      } else if (viewName === 'quiz') {
+        renderQuestion(appState.currentQuestionIndex);
+      } else if (viewName === 'results') {
+        renderResults();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectRole(role) {
+      appState.role = role;
+      saveStateToStorage();
+      updateRoleButtonsUI();
+    }
+
+    function updateRoleButtonsUI() {
+      const buttons = document.querySelectorAll('.role-btn');
+      buttons.forEach(btn => {
+        const r = btn.getAttribute('data-role');
+        if (r === appState.role) {
+          btn.classList.remove('border-beige-dark', 'bg-milk');
+          btn.classList.add('border-sage', 'bg-sage-light/70', 'font-semibold');
+        } else {
+          btn.classList.add('border-beige-dark', 'bg-milk');
+          btn.classList.remove('border-sage', 'bg-sage-light/70', 'font-semibold');
+        }
+      });
+    }
+
+    function getAnsweredCount() {
+      return QUESTIONS.reduce((acc, q) => {
+        const val = appState.answers[q.id];
+        if (q.type === 'closed' && typeof val === 'number') return acc + 1;
+        if (q.type === 'open' && typeof val === 'string' && val.trim().length > 0) return acc + 1;
+        return acc;
+      }, 0);
+    }
+
+    function updateHomeUI() {
+      updateRoleButtonsUI();
+      const answeredCount = getAnsweredCount();
+      const draftBanner = document.getElementById('draft-banner');
+      const draftCountSpan = document.getElementById('draft-progress-count');
+      const startBtnText = document.getElementById('start-quiz-btn-text');
+
+      if (appState.completedAt && answeredCount >= 12) {
+        draftBanner.classList.remove('hidden');
+        draftCountSpan.textContent = answeredCount;
+        startBtnText.textContent = 'Открыть мои результаты';
+      } else if (answeredCount > 0) {
+        draftBanner.classList.remove('hidden');
+        draftCountSpan.textContent = answeredCount;
+        startBtnText.textContent = `Продолжить опрос (${answeredCount}/20)`;
+      } else {
+        draftBanner.classList.add('hidden');
+        startBtnText.textContent = 'Начать опрос (20 вопросов)';
+      }
+    }
+
+    function handleResumeOrStart() {
+      const answeredCount = getAnsweredCount();
+      if (appState.completedAt && answeredCount >= 12) {
+        navigateTo('results');
+      } else {
+        navigateTo('quiz');
+      }
+    }
+
+    function startOrContinueQuiz() {
+      const answeredCount = getAnsweredCount();
+      if (appState.completedAt && answeredCount >= 12) {
+        navigateTo('results');
+      } else {
+        navigateTo('quiz');
+      }
+    }
+
+    /* ============================================================================
+       4. ЛОГИКА ОПРОСНИКА
+    ============================================================================ */
+    function renderQuestion(index) {
+      if (index < 0) index = 0;
+      if (index >= QUESTIONS.length) index = QUESTIONS.length - 1;
+      appState.currentQuestionIndex = index;
+      saveStateToStorage();
+
+      const q = QUESTIONS[index];
+      const progressPercent = Math.round(((index + 1) / QUESTIONS.length) * 100);
+
+      document.getElementById('quiz-role-badge').textContent = appState.role;
+      document.getElementById('quiz-part-badge').textContent =
+        q.type === 'closed'
+          ? 'Часть 1 · Закрытые вопросы (1–12)'
+          : 'Часть 2 · Открытые вопросы для размышления (13–20)';
+      document.getElementById('quiz-current-num').textContent = index + 1;
+      document.getElementById('quiz-progress-bar').style.width = `${progressPercent}%`;
+
+      document.getElementById('question-topic').textContent = q.topic;
+      document.getElementById('question-title').textContent = q.question;
+      document.getElementById('question-subtitle').textContent = q.subtitle;
+
+      const closedContainer = document.getElementById('closed-options-container');
+      const openContainer = document.getElementById('open-answer-container');
+      const prevBtn = document.getElementById('prev-question-btn');
+      const nextBtnText = document.getElementById('next-question-btn-text');
+
+      prevBtn.style.visibility = index === 0 ? 'hidden' : 'visible';
+      nextBtnText.textContent = index === QUESTIONS.length - 1 ? 'Завершить и увидеть анализ' : 'Следующий вопрос';
+
+      if (q.type === 'closed') {
+        closedContainer.classList.remove('hidden');
+        openContainer.classList.add('hidden');
+        closedContainer.innerHTML = '';
+
+        const currentScore = appState.answers[q.id];
+
+        q.options.forEach((opt) => {
+          const isSelected = currentScore === opt.score;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `w-full text-left p-4 sm:p-5 rounded-2xl border transition-all flex items-start gap-3.5 ${
+            isSelected
+              ? 'border-sage-dark bg-sage-light/70 shadow-subtle'
+              : 'border-beige-dark bg-milk/50 hover:bg-beige/60 hover:border-sage/60'
+          }`;
+          btn.innerHTML = `
+            <span class="mt-0.5 w-5 h-5 rounded-full border flex-shrink-0 flex items-center justify-center transition-colors ${
+              isSelected ? 'border-sage-dark bg-sage-dark text-white' : 'border-graphite-light/50 bg-white'
+            }">
+              ${isSelected ? '<span class="w-2 h-2 rounded-full bg-white"></span>' : ''}
+            </span>
+            <span class="text-sm sm:text-base text-graphite leading-relaxed ${isSelected ? 'font-medium' : ''}">
+              ${opt.label}
+            </span>
+          `;
+          btn.onclick = () => {
+            appState.answers[q.id] = opt.score;
+            saveStateToStorage();
+            renderQuestion(index);
+          };
+          closedContainer.appendChild(btn);
+        });
+      } else {
+        closedContainer.classList.add('hidden');
+        openContainer.classList.remove('hidden');
+        const textarea = document.getElementById('open-answer-input');
+        const val = typeof appState.answers[q.id] === 'string' ? appState.answers[q.id] : '';
+        textarea.value = val;
+        document.getElementById('char-counter').textContent = `${val.length} символов`;
+      }
+    }
+
+    function setupOpenAnswerListener() {
+      const textarea = document.getElementById('open-answer-input');
+      if (!textarea) return;
+      textarea.addEventListener('input', (e) => {
+        const q = QUESTIONS[appState.currentQuestionIndex];
+        if (q && q.type === 'open') {
+          appState.answers[q.id] = e.target.value;
+          document.getElementById('char-counter').textContent = `${e.target.value.length} символов`;
+          saveStateToStorage();
+        }
+      });
+    }
+
+    function prevQuestion() {
+      if (appState.currentQuestionIndex > 0) {
+        renderQuestion(appState.currentQuestionIndex - 1);
+      }
+    }
+
+    function nextQuestion() {
+      const q = QUESTIONS[appState.currentQuestionIndex];
+      if (q.type === 'closed' && typeof appState.answers[q.id] !== 'number') {
+        showToast('Пожалуйста, выберите один из вариантов ответа, чтобы продолжить.');
+        return;
+      }
+
+      if (q.type === 'open') {
+        const val = (appState.answers[q.id] || '').trim();
+        if (val.length === 0) {
+          showToast('Напишите хотя бы пару слов для себя, чтобы анализ получился точнее.');
+          return;
+        }
+      }
+
+      if (appState.currentQuestionIndex < QUESTIONS.length - 1) {
+        renderQuestion(appState.currentQuestionIndex + 1);
+      } else {
+        // Проверка, все ли закрытые вопросы заполнены
+        const missingClosed = QUESTIONS.filter(item => item.type === 'closed' && typeof appState.answers[item.id] !== 'number');
+        if (missingClosed.length > 0) {
+          showToast(`Пожалуйста, ответьте на вопрос №${missingClosed[0].id}.`);
+          renderQuestion(missingClosed[0].id - 1);
+          return;
+        }
+        appState.completedAt = new Date().toLocaleDateString('ru-RU', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        });
+        saveStateToStorage();
+        navigateTo('results');
+      }
+    }
+
+    /* ============================================================================
+       5. АЛГОРИТМ ПЕРСОНАЛЬНОГО АНАЛИЗА (БЕРЕЖНЫЙ И ОБЪЕКТИВНЫЙ)
+    ============================================================================ */
+    function getClosedOptionLabel(qId, score) {
+      const q = QUESTIONS.find(item => item.id === qId);
+      if (!q) return '';
+      const opt = q.options.find(o => o.score === score);
+      return opt ? opt.label : '';
+    }
+
+    function analyzeParticipant(data) {
+      const a = data.answers;
+      const getScore = (id) => (typeof a[id] === 'number' ? a[id] : 3);
+      const getText = (id) => (typeof a[id] === 'string' && a[id].trim() ? a[id].trim() : '');
+
+      // Расчёт ключевых индексов (в процентах и баллах 1..5)
+      const emotionalComfortAvg = (getScore(1) + getScore(2) + getScore(3)) / 3;
+      const communicationSafetyAvg = (getScore(4) + getScore(5) + getScore(6)) / 3;
+      const commitmentAndEffortAvg = (getScore(7) + getScore(8) + getScore(10)) / 3;
+      const futureAndAttachmentAvg = (getScore(9) + getScore(11) + getScore(12)) / 3;
+
+      const toPercent = (avg) => Math.round(((avg - 1) / 4) * 100);
+
+      const metrics = [
+        {
+          label: 'Эмоциональное тепло',
+          percent: toPercent(emotionalComfortAvg),
+          desc: emotionalComfortAvg >= 4 ? 'Высокий уровень' : emotionalComfortAvg >= 2.8 ? 'Умеренный уровень' : 'Зона дефицита'
+        },
+        {
+          label: 'Безопасность диалога',
+          percent: toPercent(communicationSafetyAvg),
+          desc: communicationSafetyAvg >= 4 ? 'Конструктивный' : communicationSafetyAvg >= 2.8 ? 'Есть напряжение' : 'Сложно слышать'
+        },
+        {
+          label: 'Готовность вкладываться',
+          percent: toPercent(commitmentAndEffortAvg),
+          desc: commitmentAndEffortAvg >= 4 ? 'Выраженная' : commitmentAndEffortAvg >= 2.8 ? 'Осторожная' : 'Истощение ресурса'
+        },
+        {
+          label: 'Видение будущего',
+          percent: toPercent(futureAndAttachmentAvg),
+          desc: futureAndAttachmentAvg >= 4 ? 'Ясный горизонт' : futureAndAttachmentAvg >= 2.8 ? 'Неопределённость' : 'Разные векторы'
+        }
+      ];
+
+      // 1. Общее эмоциональное состояние
+      let emotionalStateText = '';
+      if (emotionalComfortAvg >= 4.2) {
+        emotionalStateText = `Ваше текущее эмоциональное состояние в отношениях можно описать как устойчивое и тёплое. На основе ваших ответов на вопросы о чувствах («${getClosedOptionLabel(1, getScore(1))}») и комфорте («${getClosedOptionLabel(2, getScore(2))}»), отношения сейчас являются для вас источником опоры и спокойствия.`;
+      } else if (emotionalComfortAvg >= 3.0) {
+        emotionalStateText = `Ваше состояние сейчас сочетает в себе и тёплую привязанность, и накопившуюся усталость. В вопросе о чувствах вы отметили: «${getClosedOptionLabel(1, getScore(1))}», а в вопросе об удовлетворённости — «${getClosedOptionLabel(2, getScore(2))}». Это говорит о переходном этапе, когда привычная динамика требует бережного пересмотра.`;
+      } else {
+        emotionalStateText = `Сейчас вы проживаете непростой и эмоционально затратный период. Ваши ответы на вопросы об удовлетворённости («${getClosedOptionLabel(2, getScore(2))}») и ощущении поддержки («${getClosedOptionLabel(3, getScore(3))}») указывают на внутренний дискомфорт и нехватку душевного тепла.`;
+      }
+
+      // 2. Что устраивает и что вызывает дискомфорт
+      const likesText = getText(13);
+      const tensionText = getText(15);
+      const comfortVsDiscomfortText = `Точкой опоры для вас остаётся то, что вы отметили в вопросе №13: ${
+        likesText ? `«${likesText}»` : 'ценность самой связи с партнёром'
+      }. В то же время наибольший внутренний дискомфорт связан с темой из вопроса №15: ${
+        tensionText ? `«${tensionText}»` : 'накопленной недосказанностью'
+      }. Понимание этого контраста помогает не обесценивать хорошее, но и не игнорировать то, что ранит.`;
+
+      // 3. Основные потребности и ожидания
+      const needsText = getText(14);
+      const partnerExpText = getText(18);
+      const needsAndExpectationsText = `В вопросе №14 вы обозначили свой главный актуальный дефицит: ${
+        needsText ? `«${needsText}»` : 'потребность в большем внимании и душевном контакте'
+      }. От партнёра (вопрос №18) вы прежде всего ждёте: ${
+        partnerExpText ? `«${partnerExpText}»` : 'включённости и готовности к открытому диалогу'
+      }. Также в вопросе №12 о ближайших месяцах ваш ориентир звучит так: «${getClosedOptionLabel(12, getScore(12))}».`;
+
+      // 4. Главные источники эмоционального напряжения
+      const conflictScore = getScore(4);
+      const hearScore = getScore(5);
+      const tensionSourcesText = `Судя по ответам на вопросы №4 и №5, напряжение формируется вокруг того, как вы проживаете разногласия («${getClosedOptionLabel(4, conflictScore)}») и насколько безопасно можете говорить о сложном («${getClosedOptionLabel(5, hearScore)}»). ${
+        tensionText ? `Лично для вас самым чувствительным триггером выступает: «${tensionText}».` : ''
+      }`;
+
+      // 5. Готовность работать над отношениями
+      const selfChangeScore = getScore(7);
+      const effortScore = getScore(8);
+      const selfChangeOpen = getText(17);
+      const readinessText = `В вопросе №7 о личной гибкости вы выбрали: «${getClosedOptionLabel(7, selfChangeScore)}», а баланс взаимных усилий (вопрос №8) оценили как: «${getClosedOptionLabel(8, effortScore)}». ${
+        selfChangeOpen
+          ? `Важно, что вы уже видите конкретный шаг со своей стороны (вопрос №17): «${selfChangeOpen}».`
+          : 'Сейчас важно честно сверить, сколько эмоциональных сил есть у каждого из вас.'
+      }`;
+
+      // 6. Сильные стороны отношений с вашей точки зрения
+      const attachmentScore = getScore(9);
+      const strengthsText = `Даже при наличии сложностей у ваших отношений есть фундамент. В вопросе №9 вы отметили, что вас удерживает: «${getClosedOptionLabel(9, attachmentScore)}». А в открытом вопросе №13 вы выделили живой ресурс вашей пары: ${
+        likesText ? `«${likesText}»` : 'способность оставаться небезразличными друг к другу'
+      }.`;
+
+      // 7. Возможные зоны внимания и повторяющиеся сложности
+      const repeatScore = getScore(6);
+      const repeatOpen = getText(16);
+      const attentionZonesText = `В вопросе №6 вы указали: «${getClosedOptionLabel(6, repeatScore)}». ${
+        repeatOpen
+          ? `В вопросе №16 вы конкретизировали темы, которые требуют нового подхода: «${repeatOpen}».`
+          : 'Повторяющиеся сценарии обычно говорят о том, что за внешним спором скрыта неуслышанная базовая потребность.'
+      }`;
+
+      // 8. Насколько вы сами хотите продолжать отношения
+      const continueScore = getScore(10);
+      const futureScore = getScore(11);
+      const pastVsPresentOpen = getText(20);
+      const desireToContinueText = `Ваш текущий настрой отражён в ответе на вопрос №10 («${getClosedOptionLabel(10, continueScore)}») и в образе будущего из вопроса №11 («${getClosedOptionLabel(11, futureScore)}»). ${
+        pastVsPresentOpen
+          ? `В вопросе №20 о разнице между настоящим и прошлым вы написали: «${pastVsPresentOpen}» — это ключевой ориентир для вашего внутреннего решения.`
+          : ''
+      }`;
+
+      // 9. Конкретные бережные шаги
+      const steps = [];
+      if (hearScore <= 3 || conflictScore <= 3) {
+        steps.push('Выделить 30–40 минут спокойного времени без телефонов, чтобы по очереди озвучить свои чувства в формате «Я-сообщений» (без обвинений и перебивания).');
+      }
+      if (needsText) {
+        steps.push(`Перевести запрос из вопроса №14 («${needsText}») в одну маленькую, измеримую просьбу на ближайшую неделю.`);
+      } else {
+        steps.push('Определить один конкретный знак внимания или совместный ритуал, который возвращает вам ощущение близости.');
+      }
+      if (selfChangeOpen) {
+        steps.push(`Попробовать реализовать то, что вы отметили как свой личный шаг: «${selfChangeOpen}», наблюдая за собственным комфортом.`);
+      }
+      if (effortScore <= 2) {
+        steps.push('Честно обсудить распределение бытовой и эмоциональной нагрузки, чтобы снизить ощущение, что отношения держатся только на одном человеке.');
+      }
+      steps.push('При взаимном желании обменяться сохранёнными файлами (.json) и открыть вкладку «Сравнение двоих», чтобы увидеть карту совпадений.');
+
+      const blocks = [
+        { title: '1. Общее эмоциональное состояние', content: emotionalStateText, accent: 'sage' },
+        { title: '2. Что устраивает и что вызывает дискомфорт', content: comfortVsDiscomfortText, accent: 'beige' },
+        { title: '3. Основные потребности и ожидания', content: needsAndExpectationsText, accent: 'powder' },
+        { title: '4. Главные источники напряжения', content: tensionSourcesText, accent: 'powder' },
+        { title: '5. Готовность работать над отношениями', content: readinessText, accent: 'sage' },
+        { title: '6. Сильные стороны отношений', content: strengthsText, accent: 'sage' },
+        { title: '7. Зоны внимания и повторяющиеся сложности', content: attentionZonesText, accent: 'beige' },
+        { title: '8. Желание продолжать отношения', content: desireToContinueText, accent: 'beige' }
+      ];
+
+      return {
+        metrics,
+        blocks,
+        steps,
+        indices: {
+          emotionalComfortAvg,
+          communicationSafetyAvg,
+          commitmentAndEffortAvg,
+          futureAndAttachmentAvg
+        }
+      };
+    }
+
+    function renderResults() {
+      const analysis = analyzeParticipant(appState);
+
+      document.getElementById('res-role-display').textContent = `Участник: ${appState.role}`;
+      document.getElementById('res-date-display').textContent = `Дата: ${appState.completedAt || new Date().toLocaleDateString('ru-RU')}`;
+
+      // Метрики
+      const metricsGrid = document.getElementById('res-metrics-grid');
+      metricsGrid.innerHTML = analysis.metrics
+        .map(
+          (m) => `
+          <div class="p-4 rounded-2xl bg-milk border border-beige-dark/70 space-y-1.5">
+            <div class="text-xs text-graphite-light">${m.label}</div>
+            <div class="text-2xl font-serif-title font-semibold text-graphite">${m.percent}%</div>
+            <div class="w-full h-1.5 bg-beige rounded-full overflow-hidden">
+              <div class="h-full bg-sage-dark rounded-full" style="width: ${m.percent}%"></div>
+            </div>
+            <div class="text-[11px] font-medium text-sage-dark">${m.desc}</div>
+          </div>
+        `
+        )
+        .join('');
+
+      // Блоки анализа
+      const blocksContainer = document.getElementById('analysis-blocks-container');
+      blocksContainer.innerHTML = analysis.blocks
+        .map((b) => {
+          const borderClass =
+            b.accent === 'sage'
+              ? 'border-sage/40 bg-white'
+              : b.accent === 'powder'
+              ? 'border-powder/70 bg-white'
+              : 'border-beige-dark bg-white';
+          return `
+            <div class="rounded-card border ${borderClass} p-5 sm:p-6 shadow-subtle space-y-2.5 print-card">
+              <h3 class="text-lg font-medium text-graphite">${b.title}</h3>
+              <p class="text-sm text-graphite-light leading-relaxed">${b.content}</p>
+            </div>
+          `;
+        })
+        .join('');
+
+      // Добавляем 9-й блок (Конкретные бережные шаги) на всю ширину
+      const stepsCard = document.createElement('div');
+      stepsCard.className = 'md:col-span-2 rounded-card border border-sage/50 bg-sage-light/30 p-5 sm:p-6 shadow-subtle space-y-3 print-card';
+      stepsCard.innerHTML = `
+        <h3 class="text-lg font-medium text-graphite">9. Конкретные бережные шаги, которые могут помочь</h3>
+        <ul class="space-y-2 text-sm text-graphite leading-relaxed">
+          ${analysis.steps
+            .map(
+              (s) => `
+            <li class="flex items-start gap-2.5">
+              <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-sage-dark flex-shrink-0"></span>
+              <span>${s}</span>
+            </li>
+          `
+            )
+            .join('')}
+        </ul>
+      `;
+      blocksContainer.appendChild(stepsCard);
+
+      // Промпт для ИИ
+      document.getElementById('ai-prompt-box').textContent = getSingleAIPromptText();
+
+      // Список всех 20 вопросов и ответов
+      const reviewContainer = document.getElementById('all-answers-review-container');
+      reviewContainer.innerHTML = QUESTIONS.map((q) => {
+        const rawAns = appState.answers[q.id];
+        const formattedAns =
+          q.type === 'closed'
+            ? getClosedOptionLabel(q.id, rawAns) || 'Ответ не выбран'
+            : rawAns && rawAns.trim()
+            ? rawAns.trim()
+            : 'Без комментария';
+
+        return `
+          <div class="rounded-2xl bg-white border border-beige-dark/70 p-4 sm:p-5 space-y-1.5 print-card">
+            <div class="flex items-center justify-between gap-2 text-xs text-graphite-light">
+              <span>Вопрос ${q.id} · ${q.topic}</span>
+              ${q.type === 'closed' && typeof rawAns === 'number' ? `<span class="px-2 py-0.5 rounded-full bg-beige text-graphite font-medium">${rawAns} / 5</span>` : ''}
+            </div>
+            <div class="font-medium text-sm sm:text-base text-graphite">${q.question}</div>
+            <div class="text-sm text-graphite-light bg-milk/80 rounded-xl p-3 border border-beige/80 whitespace-pre-line">${escapeHtml(formattedAns)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* ============================================================================
+       6. ЭКСПОРТ В PDF, TXT И JSON + КОПИРОВАНИЕ ПРОМПТА
+    ============================================================================ */
+    function getSingleAIPromptText() {
+      return `Инструкция для ChatGPT / AI-ассистента:
+Проанализируй, пожалуйста, приведённые ниже ответы одного из партнёров из опросника «Together — честно о нас».
+Важные правила разбора:
+1. Будь максимально объективным, бережным и психологически нейтральным.
+2. Не занимай ничью сторону, не ищи виноватого и не давай категоричных советов («вам нужно расстаться» или «вы обязаны остаться вместе»).
+3. Учитывай, что это субъективная самооценка одного человека в конкретный момент времени.
+4. Выдели:
+   — ключевые эмоциональные потребности участника;
+   — внутренние противоречия в его ответах (если они есть);
+   — главные источники напряжения и повторяющиеся сценарии;
+   — точки соприкосновения и внутренние ресурсы пары;
+   — 3–5 мягких, экологичных способов начать конструктивный диалог с партнёром без взаимных обвинений.`;
+    }
+
+    function exportToPDF() {
+      showToast('Открываем окно печати — выберите «Сохранить как PDF» в настройках принтера.');
+      setTimeout(() => {
+        window.print();
+      }, 350);
+    }
+
+    function exportToTXT() {
+      const analysis = analyzeParticipant(appState);
+      const dateStr = appState.completedAt || new Date().toLocaleDateString('ru-RU');
+      const lines = [];
+
+      lines.push('====================================================================');
+      lines.push('TOGETHER — ЧЕСТНО О НАС (Персональные результаты саморефлексии)');
+      lines.push(`Участник: ${appState.role}`);
+      lines.push(`Дата: ${dateStr}`);
+      lines.push('====================================================================\n');
+
+      lines.push(getSingleAIPromptText());
+      lines.push('\n====================================================================');
+      lines.push('ЧАСТЬ 1. ПЕРСОНАЛЬНЫЙ АНАЛИЗ ОТВЕТОВ');
+      lines.push('====================================================================\n');
+
+      analysis.metrics.forEach(m => {
+        lines.push(`• ${m.label}: ${m.percent}% (${m.desc})`);
+      });
+      lines.push('');
+
+      analysis.blocks.forEach(b => {
+        lines.push(`--- ${b.title} ---`);
+        lines.push(b.content);
+        lines.push('');
+      });
+
+      lines.push('--- 9. Конкретные бережные шаги ---');
+      analysis.steps.forEach((s, idx) => {
+        lines.push(`${idx + 1}. ${s}`);
+      });
+
+      lines.push('\n====================================================================');
+      lines.push('ЧАСТЬ 2. ВСЕ ВОПРОСЫ И ОТВЕТЫ УЧАСТНИКА');
+      lines.push('====================================================================\n');
+
+      QUESTIONS.forEach(q => {
+        const rawAns = appState.answers[q.id];
+        const formattedAns =
+          q.type === 'closed'
+            ? `${getClosedOptionLabel(q.id, rawAns)} (оценка: ${rawAns}/5)`
+            : (rawAns || '').trim() || 'Без ответа';
+
+        lines.push(`Вопрос ${q.id} [${q.topic}]: ${q.question}`);
+        lines.push(`Ответ: ${formattedAns}`);
+        lines.push('');
+      });
+
+      const roleSlug = appState.role === 'Участник А' ? 'participant_A' : appState.role === 'Участник Б' ? 'participant_B' : 'anonymous';
+      downloadFile(lines.join('\n'), `Together_${roleSlug}_${new Date().toISOString().slice(0, 10)}.txt`, 'text/plain;charset=utf-8');
+      showToast('Текстовый файл (.txt) с инструкцией для ChatGPT скачан.');
+    }
+
+    function exportToJSON() {
+      const payload = {
+        app: 'Together — честно о нас',
+        version: '1.0',
+        role: appState.role,
+        completedAt: appState.completedAt || new Date().toLocaleDateString('ru-RU'),
+        answers: appState.answers
+      };
+
+      const roleSlug = appState.role === 'Участник А' ? 'participant_A' : appState.role === 'Участник Б' ? 'participant_B' : 'partner';
+      downloadFile(JSON.stringify(payload, null, 2), `together_${roleSlug}_${new Date().toISOString().slice(0, 10)}.json`, 'application/json;charset=utf-8');
+      showToast('Файл для добровольного сравнения (.json) сохранён.');
+    }
+
+    function copyAIPrompt() {
+      const text = getSingleAIPromptText();
+      copyTextFallback(text);
+    }
+
+    /* ============================================================================
+       7. РЕЖИМ ДОБРОВОЛЬНОГО СРАВНЕНИЯ ДВУХ УЧАСТНИКОВ
+    ============================================================================ */
+    function handleCompareFileUpload(event, slot) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !parsed.answers || typeof parsed.answers !== 'object') {
+            throw new Error('Неверный формат файла');
+          }
+
+          compareData[slot] = {
+            role: parsed.role || (slot === 'A' ? 'Участник А' : 'Участник Б'),
+            completedAt: parsed.completedAt || 'Дата не указана',
+            answers: parsed.answers
+          };
+
+          const statusEl = document.getElementById(`file-${slot.toLowerCase()}-status`);
+          const infoEl = document.getElementById(`file-${slot.toLowerCase()}-info`);
+
+          statusEl.textContent = 'Загружен';
+          statusEl.className = 'text-xs px-2.5 py-0.5 rounded-full bg-sage-light text-sage-dark font-medium';
+          infoEl.textContent = `${compareData[slot].role} · ${compareData[slot].completedAt}`;
+
+          updateCompareButtonState();
+          showToast(`Файл (${compareData[slot].role}) успешно загружен локально.`);
+        } catch (err) {
+          showToast('Не удалось прочитать файл. Убедитесь, что выбран .json файл из опросника Together.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function updateCompareButtonState() {
+      const btn = document.getElementById('run-compare-btn');
+      btn.disabled = !(compareData.A && compareData.B);
+    }
+
+    function loadDemoComparison() {
+      compareData.A = {
+        role: 'Участник А (пример)',
+        completedAt: new Date().toLocaleDateString('ru-RU'),
+        answers: {
+          1: 4, 2: 3, 3: 3, 4: 3, 5: 3, 6: 2, 7: 4, 8: 2, 9: 4, 10: 4, 11: 4, 12: 4,
+          13: 'Наше чувство юмора, умение поддержать в трудный момент и общие ценности.',
+          14: 'Спокойных вечеров вдвоём без телефонов и ощущения, что меня внимательно слушают.',
+          15: 'Когда сложные разговоры откладываются, а потом вспыхивают из-за мелочей.',
+          16: 'Распределение бытовых дел и обсуждение финансов без взаимных упрёков.',
+          17: 'Говорить о своих просьбах раньше и спокойнее, не копить раздражение молча.',
+          18: 'Больше включённости в наши общие планы и готовности обсуждать сложные темы.',
+          19: 'Более спокойными, тёплыми и предсказуемыми, где мы снова чувствуем себя командой.',
+          20: 'Хочу сохранить именно эти отношения, потому что люблю человека настоящего, но нам нужно обновить привычки общения.'
+        }
+      };
+
+      compareData.B = {
+        role: 'Участник Б (пример)',
+        completedAt: new Date().toLocaleDateString('ru-RU'),
+        answers: {
+          1: 4, 2: 4, 3: 4, 4: 3, 5: 3, 6: 3, 7: 4, 8: 4, 9: 5, 10: 5, 11: 4, 12: 4,
+          13: 'Доверие, надёжность партнёра и ощущение дома, когда мы рядом.',
+          14: 'Лёгкости, совместных прогулок и ощущения, что мною довольны, а не только критикуют.',
+          15: 'Страх сказать что-то не так и снова попасть в затяжной спор.',
+          16: 'Накопленная усталость из-за работы и нехватка времени друг на друга.',
+          17: 'Не закрываться во время конфликтов и чаще проявлять инициативу в совместном отдыхе.',
+          18: 'Чуть больше мягкости и прямых подсказок, какая именно помощь сейчас нужна.',
+          19: 'Мы научились договариваться без обид и снова больше смеёмся вместе.',
+          20: 'Хочу развивать эти отношения дальше — мы оба выросли, и нам просто нужно заново настроить контакт.'
+        }
+      };
+
+      ['A', 'B'].forEach(slot => {
+        document.getElementById(`file-${slot.toLowerCase()}-status`).textContent = 'Пример загружен';
+        document.getElementById(`file-${slot.toLowerCase()}-status`).className = 'text-xs px-2.5 py-0.5 rounded-full bg-sage-light text-sage-dark font-medium';
+        document.getElementById(`file-${slot.toLowerCase()}-info`).textContent = `${compareData[slot].role}`;
+      });
+
+      updateCompareButtonState();
+      generateComparison();
+    }
+
+    function generateComparison() {
+      if (!compareData.A || !compareData.B) return;
+
+      const dA = compareData.A;
+      const dB = compareData.B;
+      const nameA = dA.role;
+      const nameB = dB.role;
+
+      const wrapper = document.getElementById('comparison-results-wrapper');
+      wrapper.classList.remove('hidden');
+
+      // 1. Визуализация 12 закрытых вопросов
+      const barsContainer = document.getElementById('comparison-bars-container');
+      const closedQuestions = QUESTIONS.filter(q => q.type === 'closed');
+
+      const closeTopics = [];
+      const differentTopics = [];
+
+      barsContainer.innerHTML = closedQuestions
+        .map(q => {
+          const sA = typeof dA.answers[q.id] === 'number' ? dA.answers[q.id] : 3;
+          const sB = typeof dB.answers[q.id] === 'number' ? dB.answers[q.id] : 3;
+          const diff = Math.abs(sA - sB);
+
+          if (diff <= 1) {
+            closeTopics.push({ q, sA, sB });
+          } else {
+            differentTopics.push({ q, sA, sB, diff });
+          }
+
+          const badge =
+            diff === 0
+              ? '<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-sage-light text-sage-dark font-medium">Полное совпадение</span>'
+              : diff === 1
+              ? '<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-beige text-graphite-light">Близкие оценки</span>'
+              : '<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-powder-light text-graphite font-medium">Разный взгляд</span>';
+
+          return `
+            <div class="p-4 rounded-2xl bg-milk/70 border border-beige-dark/60 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-sm font-medium text-graphite">${q.id}. ${q.topic}</span>
+                ${badge}
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div class="space-y-1">
+                  <div class="flex justify-between text-graphite-light">
+                    <span>${escapeHtml(nameA)}</span>
+                    <span class="font-semibold text-graphite">${sA}/5</span>
+                  </div>
+                  <div class="w-full h-2 bg-beige rounded-full overflow-hidden">
+                    <div class="h-full bg-sage-dark rounded-full" style="width: ${(sA / 5) * 100}%"></div>
+                  </div>
+                  <div class="text-[11px] text-graphite-light line-clamp-2">${getClosedOptionLabel(q.id, sA)}</div>
+                </div>
+
+                <div class="space-y-1">
+                  <div class="flex justify-between text-graphite-light">
+                    <span>${escapeHtml(nameB)}</span>
+                    <span class="font-semibold text-graphite">${sB}/5</span>
+                  </div>
+                  <div class="w-full h-2 bg-beige rounded-full overflow-hidden">
+                    <div class="h-full bg-powder-dark rounded-full" style="width: ${(sB / 5) * 100}%"></div>
+                  </div>
+                  <div class="text-[11px] text-graphite-light line-clamp-2">${getClosedOptionLabel(q.id, sB)}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      // 2. Формирование 6 аналитических карточек сравнения
+      const c1 =
+        closeTopics.length > 0
+          ? `У вас близкое восприятие в ${closeTopics.length} из 12 сфер: ${closeTopics
+              .slice(0, 4)
+              .map(t => `«${t.q.shortTopic}»`)
+              .join(', ')}. Это ваша общая зона согласия, на которую можно опираться во время разговора.`
+          : 'Ваши оценки по большинству шкал сейчас заметно отличаются — это означает, что каждый из вас проживает текущий этап по-своему, и вам особенно полезно сверить впечатления без спешки.';
+
+      const c2 =
+        differentTopics.length > 0
+          ? `Наиболее заметная разница в восприятии проявилась в темах: ${differentTopics
+              .map(t => `«${t.q.shortTopic}» (${nameA}: ${t.sA}/5, ${nameB}: ${t.sB}/5)`)
+              .join('; ')}. Разница в баллах не означает чью-то правоту — она показывает, где одному партнёру может не хватать того, что другому кажется достаточным.`
+          : 'Сильных расхождений в числовых оценках не выявлено — ваши ожидания и восприятие текущей ситуации находятся в схожем диапазоне.';
+
+      const needA = (dA.answers[14] || '').trim() || 'не указано';
+      const needB = (dB.answers[14] || '').trim() || 'не указано';
+      const c3 = `В вопросе о том, чего не хватает сейчас (№14), ${nameA} отмечает: «${needA}», а ${nameB} делится: «${needB}». Часто партнёры ждут друг от друга разных проявлений заботы, даже искренне стараясь.`;
+
+      const probA = (dA.answers[16] || '').trim() || 'не указано';
+      const probB = (dB.answers[16] || '').trim() || 'не указано';
+      const c4 = `Оба партнёра выделили свои повторяющиеся сложности (вопрос №16). ${nameA}: «${probA}». ${nameB}: «${probB}». Если эти формулировки перекликаются — это готовая тема для совместного поиска нового решения.`;
+
+      const effA = ((dA.answers[7] || 3) + (dA.answers[10] || 3)) / 2;
+      const effB = ((dB.answers[7] || 3) + (dB.answers[10] || 3)) / 2;
+      const c5 = `Индекс готовности работать над отношениями и меняться (вопросы №7 и №10): у ${nameA} — ${Math.round(((effA - 1) / 4) * 100)}%, у ${nameB} — ${Math.round(((effB - 1) / 4) * 100)}%. ${
+        effA >= 3.5 && effB >= 3.5
+          ? 'Оба участника демонстрируют живую мотивацию сохранять связь и искать компромиссы.'
+          : 'У одного или обоих участников сейчас может быть снижен эмоциональный ресурс — важно начать с бережного восстановления сил, а не с тяжёлых требований.'
+      }`;
+
+      const c6 = `1) Обсудите сначала блок «Что нравится в отношениях» (вопрос №13), чтобы напомнить себе о вашей опоре.\n2) Выберите одну общую тему из вопроса №16 и договоритесь о небольшом эксперименте на 2 недели.\n3) Сверьте ожидания из вопроса №18 в формате конкретных, выполнимых просьб.`;
+
+      const compareCards = [
+        { title: '1. В чём партнёры сходятся', text: c1, accent: 'sage' },
+        { title: '2. В чём ожидания и оценки различаются', text: c2, accent: 'powder' },
+        { title: '3. Какие потребности не удовлетворяются', text: c3, accent: 'powder' },
+        { title: '4. Какие проблемы видят оба партнёра', text: c4, accent: 'beige' },
+        { title: '5. Готовность обоих работать над отношениями', text: c5, accent: 'sage' },
+        { title: '6. Какие договорённости могут помочь', text: c6, accent: 'sage' }
+      ];
+
+      document.getElementById('comparison-cards-container').innerHTML = compareCards
+        .map(
+          c => `
+          <div class="rounded-card border border-beige-dark bg-white p-5 sm:p-6 shadow-subtle space-y-2.5 print-card">
+            <h3 class="text-lg font-medium text-graphite">${c.title}</h3>
+            <p class="text-sm text-graphite-light leading-relaxed whitespace-pre-line">${escapeHtml(c.text)}</p>
+          </div>
+        `
+        )
+        .join('');
+
+      // 3. Сопоставление 8 открытых вопросов бок о бок
+      const openQuestions = QUESTIONS.filter(q => q.type === 'open');
+      document.getElementById('comparison-open-answers-container').innerHTML = openQuestions
+        .map(q => {
+          const ansA = (dA.answers[q.id] || '').trim() || 'Без комментария';
+          const ansB = (dB.answers[q.id] || '').trim() || 'Без комментария';
+          return `
+            <div class="rounded-card bg-white border border-beige-dark/80 p-5 sm:p-6 shadow-subtle space-y-3 print-card">
+              <div class="text-xs uppercase tracking-wider text-sage-dark font-semibold">Вопрос ${q.id} · ${q.topic}</div>
+              <h3 class="text-base sm:text-lg font-medium text-graphite">${q.question}</h3>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                <div class="p-4 rounded-2xl bg-sage-light/30 border border-sage/30 space-y-1">
+                  <div class="text-xs font-semibold text-sage-dark">${escapeHtml(nameA)}</div>
+                  <p class="text-sm text-graphite leading-relaxed whitespace-pre-line">${escapeHtml(ansA)}</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-powder-light/40 border border-powder/60 space-y-1">
+                  <div class="text-xs font-semibold text-graphite">${escapeHtml(nameB)}</div>
+                  <p class="text-sm text-graphite leading-relaxed whitespace-pre-line">${escapeHtml(ansB)}</p>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      wrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function exportComparisonTXT() {
+      if (!compareData.A || !compareData.B) return;
+      const dA = compareData.A;
+      const dB = compareData.B;
+      const lines = [];
+
+      lines.push('====================================================================');
+      lines.push('TOGETHER — ЧЕСТНО О НАС (Добровольное сравнение двух участников)');
+      lines.push(`Партнёр 1: ${dA.role} (${dA.completedAt})`);
+      lines.push(`Партнёр 2: ${dB.role} (${dB.completedAt})`);
+      lines.push('====================================================================\n');
+
+      lines.push('Инструкция для ChatGPT / AI-ассистента:');
+      lines.push('Ниже приведены ответы двух партнёров, которые добровольно решили сравнить свои взгляды на отношения.');
+      lines.push('Проанализируй их бережно и нейтрально, не занимая ничью сторону и не обвиняя ни одного из партнёров.');
+      lines.push('Выдели: 1) точки опоры и совпадения; 2) скрытые неудовлетворённые потребности обоих; 3) где партнёры говорят об одном и том же разными словами; 4) 5 конкретных, мягких договорённостей для улучшения взаимопонимания.\n');
+
+      QUESTIONS.forEach(q => {
+        lines.push(`--- Вопрос ${q.id} [${q.topic}]: ${q.question} ---`);
+        if (q.type === 'closed') {
+          const sA = dA.answers[q.id];
+          const sB = dB.answers[q.id];
+          lines.push(`${dA.role}: ${getClosedOptionLabel(q.id, sA)} (${sA}/5)`);
+          lines.push(`${dB.role}: ${getClosedOptionLabel(q.id, sB)} (${sB}/5)`);
+        } else {
+          lines.push(`${dA.role}: ${(dA.answers[q.id] || '').trim() || 'Без ответа'}`);
+          lines.push(`${dB.role}: ${(dB.answers[q.id] || '').trim() || 'Без ответа'}`);
+        }
+        lines.push('');
+      });
+
+      downloadFile(lines.join('\n'), `Together_Comparison_${new Date().toISOString().slice(0, 10)}.txt`, 'text/plain;charset=utf-8');
+      showToast('Файл сравнения (.txt) для ChatGPT скачан.');
+    }
+
+    /* ============================================================================
+       8. УТИЛИТЫ (МОДАЛЬНОЕ ОКНО, TOAST, СКАЧИВАНИЕ, КОПИРОВАНИЕ)
+    ============================================================================ */
+    function confirmReset() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      document.getElementById('modal-cancel-btn').onclick = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+
+      document.getElementById('modal-confirm-btn').onclick = () => {
+        appState = {
+          role: 'Без обозначения',
+          currentQuestionIndex: 0,
+          answers: {},
+          completedAt: null
+        };
+        saveStateToStorage();
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        showToast('Все ответы очищены. Можно начать заново.');
+        navigateTo('home');
+      };
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className =
+        'pointer-events-auto bg-graphite text-milk text-xs sm:text-sm px-4 py-3 rounded-2xl shadow-soft border border-graphite-light/30 fade-slide-in';
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+
+    function downloadFile(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function copyTextFallback(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Инструкция для ChatGPT скопирована в буфер обмена.');
+      } catch (err) {
+        showToast('Не удалось скопировать автоматически — выделите текст вручную.');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
